@@ -1,435 +1,606 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تسجيل الطلاقة</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
-    <style>
-        /* General Styles */
-        body {
-            font-family: 'Cairo', sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh; /* Use min-height for better responsiveness */
-            flex-direction: column;
-            background-image: url('school.jpg'); /* Set the background image */
-            background-size: cover; /* Cover the entire screen */
-            background-position: center; /* Center the background image */
-            color: #e0e0e0; /* Softer text color */
-            margin: 0; /* Reset margin for full height */
-            padding: 20px; /* Add some padding for smaller screens */
-            box-sizing: border-box; /* Include padding in width/height */
-        }
-        h1 {
-            color: #fff;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5); /* Add a subtle shadow */
-            margin-bottom: 20px;
-        }
-        /* Select Element Styling */
-        select {
-            padding: 12px 24px;
-            font-size: 16px;
-            margin: 10px;
-            cursor: pointer;
-            background-color: #212121;
-            color: #eee;
-            border: none;
-            border-radius: 8px; /* Rounded corners */
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); /* Subtle shadow */
-            transition: all 0.2s ease-in-out; /* Smooth transition */
-            outline: none; /* Remove outline */
-        }
-        select:hover {
-            background-color: #333;
-            transform: translateY(-2px); /* Slight lift on hover */
-        }
-        select:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-        /* Button Styling */
-        button {
-            padding: 14px 28px;
-            font-size: 18px;
-            margin: 10px;
-            cursor: pointer;
-            border: none;
-            border-radius: 8px;
-            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
-            transition: transform 0.1s ease, box-shadow 0.1s ease;
-            outline: none;
-            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.4); /* Shadow on text */
-        }
-        button:active {
-            transform: translateY(1px); /* Push down slightly on click */
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
-        }
-        #recordButton {
-            background-color: #555;
-            color: #fff;
-        }
-        #recordButton.recording {
-            background-color: #e74c3c; /* Red when recording */
-            color: #fff;
-        }
-        #recordButton.ready {
-            background-color: #2ecc71; /* Green when ready */
-            color: #fff;
-        }
-        /* Status and Timer */
-        #status {
-            margin-top: 20px;
-            font-size: 18px;
-            color: #9e9e9e;
-            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
-        }
-        #timer {
-            font-size: 28px;
-            font-weight: bold;
-            margin: 15px;
-            color: #fff;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
-        }
-        /* Waveform */
-        #waveform {
-            width: 95%; /* Make it wider */
-            height: 150px;
-            border: none;
-            border-radius: 10px;
-            margin: 25px;
-            position: relative;
-            overflow: hidden;
-            background: linear-gradient(to bottom, #2c3e50, #34495e); /* Gradient background */
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
-            opacity: 0.80; /* Make it 80% transparent */
-        }
-        #waveform canvas {
-            width: 100%;
-            height: 100%;
-            display: block; /* Ensure no extra space around the canvas */
-        }
-        /* User Photo */
-        #userPhoto {
-            width: 120px;
-            height: 120px;
-            border-radius: 50%;
-            margin-top: 15px;
-            border: 3px solid #3498db;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
-        }
-        /* Audio Playback */
-        audio {
-            margin-top: 25px;
-            width: 100%;
-            max-width: 400px; /* Limit audio player width */
-        }
-        /* Password Overlay Styles */
-        #passwordOverlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.8); /* Dark semi-transparent overlay */
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000; /* Ensure it's on top */
-        }
-        #passwordForm {
-            background-color: #212121;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
-            text-align: center;
-        }
-        #passwordInput {
-            padding: 10px;
-            font-size: 16px;
-            border: none;
-            border-radius: 5px;
-            background-color: #333;
-            color: #eee;
-            margin-bottom: 10px;
-        }
-        #passwordSubmit {
-            padding: 10px 20px;
-            font-size: 16px;
-            border: none;
-            border-radius: 5px;
-            background-color: #3498db;
-            color: #fff;
-            cursor: pointer;
-        }
-        /* Media Queries for responsiveness */
-        @media (max-width: 600px) {
-            h1 {
-                font-size: 24px;
-            }
-            select, button {
-                padding: 10px 18px;
-                font-size: 14px;
-            }
-            #waveform {
-                width: 90%;
-                max-width: 300px;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تسجيل الطلاقة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --panel: rgba(15, 23, 42, 0.88);
+        --field: #1e293b;
+        --line: rgba(255, 255, 255, 0.12);
+        --text: #f1f5f9;
+        --muted: #a8b4c6;
+        --blue: #38bdf8;
+        --green: #16a34a;
+        --red: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+        margin: 0;
+        padding: 16px;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: 'Cairo', Tahoma, sans-serif;
+        color: var(--text);
+        /* طبقة داكنة فوق صورة المدرسة لتبقى الكتابة واضحة */
+        background: linear-gradient(rgba(2, 6, 23, .45), rgba(2, 6, 23, .65)),
+                    url('school.jpg') center / cover fixed, #0f172a;
+    }
+    .card {
+        width: 100%;
+        max-width: 520px;
+        padding: 22px;
+        text-align: center;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, .5);
+    }
+    h1 { margin: 0 0 4px; font-size: 26px; }
+    h2 { margin: 0 0 14px; font-size: 20px; }
+
+    /* صورة التلميذ */
+    .avatar {
+        width: 112px;
+        height: 112px;
+        margin: 14px auto 8px;
+        border-radius: 50%;
+        border: 3px solid var(--blue);
+        background: var(--field);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+        font-size: 52px;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    #studentName { margin: 0 0 12px; min-height: 30px; font-size: 18px; font-weight: 700; }
+
+    select, input, button { font-family: inherit; font-size: 16px; border-radius: 10px; }
+    select, input {
+        width: 100%;
+        padding: 11px 14px;
+        color: var(--text);
+        background: var(--field);
+        border: 1px solid var(--line);
+    }
+    button {
+        padding: 11px 20px;
+        font-weight: 700;
+        color: #fff;
+        background: #475569;
+        border: 0;
+        cursor: pointer;
+    }
+    button:hover:not(:disabled) { filter: brightness(1.12); }
+    button:disabled, select:disabled { opacity: .5; cursor: not-allowed; }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+    #timer {
+        margin: 12px 0 4px;
+        font-size: 42px;
+        font-weight: 700;
+        line-height: 1.2;
+        font-variant-numeric: tabular-nums;
+        direction: ltr;
+    }
+    #timer.ending { color: #fbbf24; }
+    .track { height: 8px; background: var(--field); border-radius: 99px; overflow: hidden; }
+    #bar { height: 100%; width: 0; background: var(--blue); transition: width .25s linear; }
+    #waveform {
+        display: block;
+        width: 100%;
+        height: 110px;
+        margin: 14px 0;
+        background: #0b1220;
+        border-radius: 12px;
+    }
+    .actions { display: flex; gap: 10px; }
+    #recordButton { flex: 1; padding: 14px; font-size: 19px; }
+    #recordButton.ready { background: var(--green); }
+    #recordButton.recording { background: var(--red); animation: pulse 1.4s infinite; }
+    @keyframes pulse {
+        0%   { box-shadow: 0 0 0 0 rgba(220, 38, 38, .7); }
+        100% { box-shadow: 0 0 0 12px rgba(220, 38, 38, 0); }
+    }
+    @media (prefers-reduced-motion: reduce) { #recordButton.recording { animation: none; } }
+
+    #status { white-space: pre-line; margin: 14px 0 0; min-height: 28px; color: var(--muted); }
+    #status.error { color: #fca5a5; }
+    #status.success { color: #86efac; }
+    #result { margin-top: 12px; }
+    #result audio { width: 100%; }
+    #downloadLink { display: inline-block; margin-top: 6px; color: var(--blue); }
+
+    .footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-top: 16px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+        font-size: 14px;
+        color: var(--muted);
+    }
+    #resetButton { padding: 6px 12px; font-size: 13px; background: transparent; border: 1px solid var(--line); }
+
+    #passwordOverlay {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 16px;
+        background: rgba(2, 6, 23, .92);
+    }
+    #passwordForm { max-width: 340px; }
+    #passwordForm input { margin-bottom: 10px; text-align: center; }
+    #passwordForm button { width: 100%; background: #0284c7; }
+    #passwordStatus { margin: 10px 0 0; color: #fca5a5; }
+
+    @media (max-width: 420px) {
+        .card { padding: 16px; }
+        h1 { font-size: 22px; }
+    }
+</style>
 </head>
 <body>
-    <div id="passwordOverlay">
-        <div id="passwordForm">
-            <h2>ادخل كلمة المرور</h2>
-            <input type="password" id="passwordInput" placeholder="كلمة المرور">
-            <button id="passwordSubmit">دخول</button>
-            <div id="passwordStatus" style="color: red; margin-top: 10px; display: none;">كلمة مرور خاطئة</div>
-        </div>
+<div id="passwordOverlay">
+    <form class="card" id="passwordForm">
+        <h2>ادخل كلمة المرور</h2>
+        <input type="password" id="passwordInput" placeholder="كلمة المرور" inputmode="numeric" autocomplete="off" autofocus>
+        <button type="submit">دخول</button>
+        <p id="passwordStatus" role="alert" hidden>كلمة مرور خاطئة</p>
+    </form>
+</div>
+
+<main class="card" id="app" hidden>
+    <h1 id="title">تسجيل الطلاقة</h1>
+
+    <div class="avatar">
+        <span id="avatarIcon" aria-hidden="true">🎙️</span>
+        <img id="userPhoto" alt="صورة التلميذ" hidden>
     </div>
-    <h1>تسجيل الطلاقة - الفوج 3</h1>
-    <img id="userPhoto" src="" alt="صورة المستخدم" style="display: none;">
-    <select id="userList">
-        <option value="" disabled selected>اختر اسمك</option>
-    </select>
-    <button id="recordButton" disabled>بدء التسجيل</button>
+    <p id="studentName"></p>
+
+    <select id="userList" aria-label="اختر اسمك"></select>
+
     <div id="timer">00:00</div>
-    <div id="waveform"><canvas id="waveformCanvas"></canvas></div>
-    <div id="status">اختر اسمك واضغط على "بدء التسجيل"</div>
-    <audio id="audioPlayback" controls></audio>
-    <!-- Audio element for the notification sound -->
-    <audio id="notificationSound" src="notification.mp3" preload="auto"></audio>
-    <script>
-        const password = "1978"; // **IMPORTANT: Change this!**
-        let passwordEntered = false;
-        const passwordOverlay = document.getElementById('passwordOverlay');
-        const passwordInput = document.getElementById('passwordInput');
-        const passwordSubmit = document.getElementById('passwordSubmit');
-        const passwordStatus = document.getElementById('passwordStatus');
-        passwordSubmit.addEventListener('click', () => {
-            if (passwordInput.value === password) {
-                passwordOverlay.style.display = 'none';
-                passwordEntered = true;
-                initializeApp(); // Call the rest of your script after successful password entry
-            } else {
-                passwordStatus.style.display = 'block'; // Show error message
-            }
-        });
-        function initializeApp() {
-            const users = [
-                { name: "1_G3_حجوبي أحلام", photo: "G3_1.jpg" },
-                { name: "2_G3_ادليزة خديجة", photo: "G3_2.jpg" },
-                { name: "3_G3_بوربيع ليلى", photo: "G3_3.jpg" },
-                { name: "4_G3_مزيل يوسف", photo: "G3_4.jpg" },
-                { name: "5_G3_المحب الياس", photo: "G3_5.jpg" },
-                { name: "6_G3_بيسى مريم", photo: "G3_6.jpg" },
-                { name: "7_G3_بوفضيل عصام", photo: "G3_7.jpg" },
-                { name: "8_G3_شعرة ايوب", photo: "G3_8.jpg" },
-                { name: "9_G3_حبر سعد الدين", photo: "G3_9.jpg" },
-                { name: "10_G3_وعلي جنان", photo: "G3_10.jpg" },
-                { name: "11_G3_البسوط ملاك", photo: "G3_11.jpg" },
-                { name: "12_G3_الدرويش جنات", photo: "G3_12.jpg" },
-                { name: "13_G3_ارحالي يوسف", photo: "G3_13.jpg" },
-                { name: "14_G3_دهيم هبة", photo: "G3_14.jpg" },
-                { name: "15_G3_بوكار أميرة", photo: "G3_15.jpg" },
-                { name: "16_G3_امزيل فاطمة", photo: "G3_16.jpg" },
-                { name: "17_G3_المدجول الهام", photo: "G3_17.jpg" },
-                { name: "18_G3_بورحيم إكرام", photo: "G3_18.jpg" },
-                { name: "19_G3_مرزوكي إحسان", photo: "G3_19.jpg" },
-                { name: "20_G3_العلوي صفاء", photo: "G3_20.jpg" },
-                { name: "21_G3_لزرك ابراهيم", photo: "G3_21.jpg" },
-                { name: "22_G3_عليويش مصعب", photo: "G3_22.jpg" },
-                { name: "23_G3_دحان آية", photo: "G3_23.jpg" },
-                { name: "24_G3_اليزيدي إيمان", photo: "G3_24.jpg" },
-                { name: "25_G3_بورشوق ادم", photo: "G3_25.jpg" },
-                { name: "26_G3_بضار محمد", photo: "G3_26.jpg" },
-                { name: "27_G3_زماني معاد", photo: "G3_27.jpg" },
-                { name: "28_G3_بوكرو محمد", photo: "G3_28.jpg" },
-                { name: "29_G3_العمل لمياء", photo: "G3_29.jpg" },
-                { name: "30_G3_الغزالي عمران", photo: "G3_30.jpg" },
-                { name: "31_G3_تكني حفصة", photo: "G3_31.jpg" },
-                { name: "32_G3_الطاهري فرحان", photo: "G3_32.jpg" },
-                { name: "33_G3_زويقير عبد الرحمان", photo: "G3_33.jpg" },
-                { name: "34_G3_بن مالك بسمة", photo: "G3_34.jpg" }
-            ];
-            let mediaRecorder;
-            let audioChunks = [];
-            let selectedUser = "";
-            let timerInterval;
-            let audioContext, analyser, dataArray, bufferLength;
-            let isRecording = false;
-            let startTime;
-            // Populate the dropdown list with users
-            const userList = document.getElementById('userList');
-            users.forEach((user, index) => {
-                const option = document.createElement('option');
-                option.value = user.name;
-                option.textContent = user.name;
-                option.dataset.photo = user.photo; // Store the photo filename in the option
-                userList.appendChild(option);
-            });
-            // Enable the "Start Recording" button and show the user's photo when a user is selected
-            userList.addEventListener('change', (event) => {
-                selectedUser = event.target.value;
-                const selectedOption = event.target.options[event.target.selectedIndex];
-                const userPhoto = selectedOption.dataset.photo;
-                // Display the user's photo
-                const userPhotoElement = document.getElementById('userPhoto');
-                userPhotoElement.src = userPhoto;
-                userPhotoElement.style.display = "block"; // Show the photo
-                document.getElementById('recordButton').disabled = false;
-                document.getElementById('recordButton').classList.add('ready'); //set green color
-                document.getElementById('recordButton').classList.remove('recording');
-            });
-            // Start or stop recording when the button is clicked
-            const recordButton = document.getElementById('recordButton');
-            recordButton.addEventListener('click', async () => {
-                if (recordButton.textContent === "بدء التسجيل") {
-                    await startRecording();
-                } else {
-                    stopRecording();
-                }
-            });
-            // Start recording
-            async function startRecording() {
-                try {
-                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                    mediaRecorder = new MediaRecorder(stream);
-                    // Set up audio context and analyser for sound wave visualization
-                    audioContext = new AudioContext();
-                    analyser = audioContext.createAnalyser();
-                    const source = audioContext.createMediaStreamSource(stream);
-                    source.connect(analyser);
-                    analyser.fftSize = 2048; // Increase FFT size for smoother waveform
-                    bufferLength = analyser.frequencyBinCount;
-                    dataArray = new Uint8Array(bufferLength);
-                    mediaRecorder.ondataavailable = (event) => {
-                        audioChunks.push(event.data);
-                    };
-                    mediaRecorder.onstop = () => {
-                        const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
-                        const audioUrl = URL.createObjectURL(audioBlob);
-                        // Set the audio playback source
-                        const audio = document.getElementById('audioPlayback');
-                        audio.src = audioUrl;
-                        // Save the recording with the user's name
-                        const link = document.createElement('a');
-                        link.href = audioUrl;
-                        link.download = `${selectedUser}.wav`;
-                        link.click();
-                        // Reset for the next recording
-                        audioChunks = [];
-                        document.getElementById('status').textContent = `تم إيقاف التسجيل. تم حفظ الملف باسم ${selectedUser}.wav`;
-                        recordButton.textContent = "بدء التسجيل";
-                        recordButton.disabled = true;
-                        document.getElementById('userList').disabled = false; // Enable the user list after recording
-                        userList.value = "";
-                        clearInterval(timerInterval);
-                        isRecording = false;
-                        stopSoundWave();
-                        document.getElementById('recordButton').classList.remove('recording'); //set grey color after recording
-                        document.getElementById('recordButton').classList.remove('ready');
-                    };
-                    // Start recording
-                    mediaRecorder.start();
-                    document.getElementById('status').textContent = "جارٍ التسجيل...";
-                    recordButton.textContent = "إيقاف التسجيل";
-                    document.getElementById('recordButton').classList.remove('ready');
-                    document.getElementById('recordButton').classList.add('recording'); //set red color
-                    isRecording = true;
-                    document.getElementById('userList').disabled = true; // Disable the user list during recording
-                    // Start the timer
-                    startTime = Date.now();
-                    timerInterval = setInterval(updateTimer, 1000);
-                    // Start sound wave visualization
-                    drawSoundWave();
-                } catch (error) {
-                    console.error("Error starting recording:", error);
-                    document.getElementById('status').textContent = "خطأ: تعذر الوصول إلى الميكروفون. يرجى التحقق من الأذونات.";
-                }
-            }
-            // Stop recording
-            function stopRecording() {
-                mediaRecorder.stop();
-                clearInterval(timerInterval);
-            }
-           // Update the timer
-function updateTimer() {
-    const elapsedTime = Math.floor((Date.now() - startTime) / 1000);
-    const minutes = Math.floor(elapsedTime / 60);
-    const seconds = elapsedTime % 60;
-    document.getElementById('timer').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
-    // Stop recording after 66 seconds
-    if (elapsedTime >= 66) {
-        clearInterval(timerInterval);
-        mediaRecorder.stop();
-        // Play the notification sound
-        const notificationSound = document.getElementById('notificationSound');
-        // Safari mobile fix : https://stackoverflow.com/questions/45693864/audio-play-is-not-allowed-in-safari-ios-11
-        notificationSound.currentTime = 0;
-        notificationSound.play().then(() => { // Play sound first
-            setTimeout(() => {
-                alert("انتهت الدقيقة! تم إيقاف التسجيل."); // Then show alert
-            }, 100); // Small delay to ensure sound plays
-        }).catch(error => {
-            console.error("Autoplay was prevented:", error);
-            alert("انتهت الدقيقة! تم إيقاف التسجيل. (Notification sound might be blocked by your browser.)"); // Show alert even if sound fails
-        });
+    <div class="track"><div id="bar"></div></div>
+    <canvas id="waveform" aria-hidden="true"></canvas>
+
+    <div class="actions">
+        <button type="button" id="recordButton" disabled>بدء التسجيل</button>
+        <button type="button" id="cancelButton" hidden>إلغاء</button>
+    </div>
+
+    <p id="status" role="status">اختر اسمك واضغط على "بدء التسجيل"</p>
+
+    <div id="result" hidden>
+        <audio id="audioPlayback" controls></audio>
+        <a id="downloadLink">⬇️ تحميل التسجيل مرة أخرى</a>
+    </div>
+
+    <div class="footer">
+        <span id="progressText"></span>
+        <button type="button" id="resetButton">مسح علامات ✓</button>
+    </div>
+</main>
+
+<audio id="notificationSound" src="notification.mp3" preload="auto"></audio>
+
+<script>
+/* ========= الإعدادات ========= */
+const PASSWORD = "1978";
+const GROUP = 3;            // رقم الفوج
+const MAX_SECONDS = 66;     // مدة التسجيل القصوى بالثواني
+const SAMPLE_RATE = 16000;  // جودة ملف WAV (مناسبة للصوت البشري)
+
+/* ========= لائحة التلاميذ: [الاسم، الجنس]  F = تلميذة ، M = تلميذ ========= */
+const STUDENTS = [
+    ["بوراص الاء", "F"],
+    ["سعدان إيمان", "F"],
+    ["داحي صفوان", "M"],
+    ["مزوغ شيماء", "F"],
+    ["ايت الحاج علي اروى", "F"],
+    ["ايت عبي مروة", "F"],
+    ["فاضل نورا", "F"],
+    ["المين الياس", "M"],
+    ["الضيف اياد", "M"],
+    ["لعنب ابراهيم", "M"],
+    ["الكنك حمزة", "M"],
+    ["خوي نسيبة", "F"],
+    ["الشلحي مليكة", "F"],
+    ["العجاج وثام", "F"],
+    ["بومليك يوسف", "M"],
+    ["المصلحة وسيم", "M"],
+    ["ادليو زكرياء", "M"],
+    ["البخاري مسلم", "M"],
+    ["اقديم اسية", "F"],
+    ["بنعمر ناجي", "M"],
+    ["اولقايد سلمى", "F"],
+    ["دوينين يحيى", "M"],
+    ["النومرية فاطمة الزهراء", "F"],
+    ["بوناب أميمة", "F"],
+    ["أيت أمجوض ابراهيم", "M"],
+    ["العابدي لقمان", "M"],
+    ["ايت الرشات هبة", "F"],
+    ["أكاينا أيمن", "M"],
+    ["انظام يوسف", "M"],
+    ["سموم يونس", "M"],
+    ["اكساس دعاء", "F"]
+];
+
+const users = STUDENTS.map(([name, gender], i) => ({
+    id: `${i + 1}_G${GROUP}_${name}`,   // اسم ملف التسجيل
+    name,
+    label: `${i + 1}. ${name}`,         // ما يظهر في اللائحة
+    photo: gender === "F" ? "girl.jpg" : "boy.jpg",
+    icon: gender === "F" ? "👧" : "👦"
+}));
+
+/* ========= عناصر الصفحة ========= */
+const $ = id => document.getElementById(id);
+const userList = $('userList'), recordButton = $('recordButton'), cancelButton = $('cancelButton');
+const timerEl = $('timer'), bar = $('bar'), statusEl = $('status'), canvas = $('waveform');
+const photo = $('userPhoto'), avatarIcon = $('avatarIcon'), sound = $('notificationSound');
+
+/* ========= الحالة: idle | starting | recording | saving ========= */
+let state = 'idle';
+let selected = null;
+let recorder, stream, source, analyser, audioContext;
+let chunks = [], startTime, timerId, frameId, audioUrl;
+let cancelled = false, timeUp = false;
+
+/* ========= كلمة المرور ========= */
+$('title').textContent = `تسجيل الطلاقة - الفوج ${GROUP}`;
+$('passwordForm').addEventListener('submit', event => {
+    event.preventDefault();
+    if ($('passwordInput').value.trim() === PASSWORD) {
+        $('passwordOverlay').hidden = true;
+        $('app').hidden = false;
+    } else {
+        $('passwordStatus').hidden = false;
+        $('passwordInput').select();
     }
+});
+
+/* ========= اللائحة وعلامات الإنجاز ========= */
+const STORAGE_KEY = `fluency_done_G${GROUP}`;
+let done = new Set();
+try { done = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY)) || []); } catch (e) {}
+
+function saveDone() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...done])); } catch (e) {}
 }
-            // Draw sound wave visualization
-            function drawSoundWave() {
-                const canvas = document.getElementById('waveformCanvas');
-                const ctx = canvas.getContext('2d');
 
-                // Set canvas dimensions to match the parent container
-                const waveformContainer = document.getElementById('waveform');
-                canvas.width = waveformContainer.clientWidth;
-                canvas.height = waveformContainer.clientHeight;
+function renderList() {
+    userList.innerHTML = '';
+    userList.add(new Option('اختر اسمك', ''));
+    userList.options[0].disabled = true;
+    users.forEach(user => {
+        userList.add(new Option((done.has(user.id) ? '✓ ' : '') + user.label, user.id));
+    });
+    userList.value = selected ? selected.id : '';
+    const count = users.filter(u => done.has(u.id)).length;
+    $('progressText').textContent = `تم تسجيل ${count} من ${users.length}`;
+}
 
-                const width = canvas.width;
-                const height = canvas.height;
-                const numBars = 50; // Number of bars in the equalizer
-                const barWidth = width / numBars;
-                const barHeight = height / 2;
+function showStudent(user) {
+    $('studentName').textContent = user.name;
+    // إذا لم توجد الصورة يظهر رمز بديل
+    photo.hidden = true;
+    avatarIcon.hidden = false;
+    avatarIcon.textContent = user.icon;
+    photo.onload = () => { photo.hidden = false; avatarIcon.hidden = true; };
+    photo.removeAttribute('src');
+    photo.src = user.photo;
+}
 
-                function draw() {
-                    if (!isRecording) return; // Stop drawing if recording is stopped
-                    requestAnimationFrame(draw);
+userList.addEventListener('change', () => {
+    selected = users.find(u => u.id === userList.value);
+    showStudent(selected);
+    clearResult();
+    setTime(0);
+    setStatus(done.has(selected.id)
+        ? 'سبق تسجيل هذا الاسم. يمكنك إعادة التسجيل.'
+        : 'جاهز. اضغط على "بدء التسجيل"');
+    setState('idle');
+});
 
-                    analyser.getByteFrequencyData(dataArray);
+$('resetButton').addEventListener('click', () => {
+    if (confirm('هل تريد مسح جميع علامات ✓؟')) {
+        done.clear();
+        saveDone();
+        renderList();
+    }
+});
 
-                    ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
-                    ctx.fillRect(0, 0, width, height); // Clear the canvas
+/* ========= أدوات الواجهة ========= */
+function setStatus(text, type = '') {
+    statusEl.textContent = text;
+    statusEl.className = type;
+}
 
-                    for (let i = 0; i < numBars; i++) {
-                        const amplitude = dataArray[i * 2] / 256; // Normalize amplitude
-                        const barHeightAdjusted = amplitude * barHeight;
+function setState(next) {
+    state = next;
+    const recording = state === 'recording';
+    const busy = state !== 'idle';
+    userList.disabled = busy;
+    $('resetButton').disabled = busy;
+    recordButton.disabled = !selected || state === 'starting' || state === 'saving';
+    recordButton.textContent = recording ? 'إيقاف وحفظ' : 'بدء التسجيل';
+    recordButton.className = recording ? 'recording' : (selected && !busy ? 'ready' : '');
+    cancelButton.hidden = !recording;
+}
 
-                        // Calculate color based on frequency bin
-                        const hue = (i / numBars) * 360; // Convert bar index to a color hue
-                        const color = `hsl(${hue}, 100%, 50%)`;
+function setTime(seconds) {
+    const s = Math.min(Math.floor(seconds), MAX_SECONDS);
+    timerEl.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    timerEl.classList.toggle('ending', state === 'recording' && MAX_SECONDS - s <= 10);
+    bar.style.width = `${Math.min(seconds / MAX_SECONDS, 1) * 100}%`;
+}
 
-                        ctx.fillStyle = color;
-                        ctx.fillRect(i * barWidth, height - barHeightAdjusted, barWidth, barHeightAdjusted);
-                    }
-                }
-                draw();
-            }
-            // Stop sound wave visualization
-            function stopSoundWave() {
-                const canvas = document.getElementById('waveformCanvas');
-                const ctx = canvas.getContext('2d');
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-            }
+function clearResult() {
+    $('result').hidden = true;
+    $('audioPlayback').pause();
+    $('audioPlayback').removeAttribute('src');
+    if (audioUrl) URL.revokeObjectURL(audioUrl);
+    audioUrl = null;
+}
+
+/* ========= التسجيل ========= */
+recordButton.addEventListener('click', () => {
+    if (state === 'idle') startRecording();
+    else if (state === 'recording') stopRecording();
+});
+
+cancelButton.addEventListener('click', () => {
+    cancelled = true;
+    stopRecording();
+});
+
+async function startRecording() {
+    if (!navigator.mediaDevices || !window.MediaRecorder) {
+        setStatus('التسجيل غير متاح. افتح الصفحة عبر رابط https في متصفح حديث.', 'error');
+        return;
+    }
+    setState('starting');
+    clearResult();
+    setTime(0);
+    setStatus('جارٍ تشغيل الميكروفون...');
+
+    // يجب تجهيز الصوت مباشرة بعد ضغطة الزر (خاصة في iPhone)
+    try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioContext = audioContext || new Ctx();
+        audioContext.resume();
+    } catch (e) { console.error(e); }
+    unlockSound();
+
+    try {
+        stream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        });
+        recorder = new MediaRecorder(stream);
+        chunks = [];
+        cancelled = false;
+        timeUp = false;
+        const user = selected;
+        recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+        recorder.onstop = () => finishRecording(user);
+        recorder.start();
+    } catch (error) {
+        console.error(error);
+        releaseMicrophone();
+        setState('idle');
+        const messages = {
+            NotAllowedError: 'لم يتم السماح باستعمال الميكروفون. فعّل الإذن من إعدادات المتصفح.',
+            NotFoundError: 'لم يتم العثور على ميكروفون.',
+            NotReadableError: 'الميكروفون مستعمل من طرف تطبيق آخر.'
+        };
+        setStatus(messages[error.name] || 'خطأ: تعذر بدء التسجيل.', 'error');
+        return;
+    }
+
+    startTime = Date.now();
+    setState('recording');
+    setStatus('جارٍ التسجيل... اقرأ الآن');
+    timerId = setInterval(() => {
+        const elapsed = (Date.now() - startTime) / 1000;
+        setTime(elapsed);
+        if (elapsed >= MAX_SECONDS) {
+            timeUp = true;
+            stopRecording();
         }
-        //Prevent running code before the password
-        if(!passwordEntered){
-            passwordOverlay.style.display = 'flex';
+    }, 200);
+
+    try { startWave(); } catch (e) { console.error(e); }
+}
+
+function stopRecording() {
+    if (state !== 'recording') return;
+    clearInterval(timerId);
+    setState('saving');
+    if (recorder.state !== 'inactive') recorder.stop();
+}
+
+function releaseMicrophone() {
+    cancelAnimationFrame(frameId);
+    if (source) source.disconnect();
+    if (stream) stream.getTracks().forEach(track => track.stop()); // إطفاء الميكروفون
+    source = null;
+    stream = null;
+    clearWave();
+}
+
+async function finishRecording(user) {
+    clearInterval(timerId);
+    setState('saving');
+    const mimeType = recorder.mimeType;
+    releaseMicrophone();
+
+    if (cancelled) {
+        chunks = [];
+        setTime(0);
+        setState('idle');
+        setStatus('تم إلغاء التسجيل. لم يتم حفظ أي ملف.');
+        return;
+    }
+    if (timeUp) playNotification();
+    setStatus('جارٍ حفظ الملف...');
+
+    const original = new Blob(chunks, { type: mimeType });
+    chunks = [];
+    if (!original.size) {
+        setState('idle');
+        setStatus('التسجيل فارغ. حاول مرة أخرى.', 'error');
+        return;
+    }
+
+    let file, extension;
+    try {
+        file = await toWav(original);
+        extension = 'wav';
+    } catch (error) {
+        // في حالة تعذر التحويل نحفظ الصيغة الأصلية بامتدادها الصحيح
+        console.error(error);
+        file = original;
+        extension = mimeType.includes('mp4') ? 'm4a' : mimeType.includes('ogg') ? 'ogg' : 'webm';
+    }
+
+    const fileName = `${user.id}.${extension}`;
+    audioUrl = URL.createObjectURL(file);
+    $('audioPlayback').src = audioUrl;
+    const link = $('downloadLink');
+    link.href = audioUrl;
+    link.download = fileName;
+    $('result').hidden = false;
+    link.click();
+
+    done.add(user.id);
+    saveDone();
+    renderList();
+    setState('idle');
+    setStatus((timeUp ? 'انتهى الوقت! ' : '') + `تم حفظ الملف:\n\u2066${fileName}\u2069`, 'success');
+}
+
+/* ========= التحويل إلى WAV حقيقي (أحادي، 16 بت) ========= */
+async function toWav(blob) {
+    const data = await blob.arrayBuffer();
+    const decoded = await new Promise((ok, fail) => audioContext.decodeAudioData(data, ok, fail));
+
+    const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    const offline = new Offline(1, Math.ceil(decoded.duration * SAMPLE_RATE), SAMPLE_RATE);
+    const node = offline.createBufferSource();
+    node.buffer = decoded;
+    node.connect(offline.destination);
+    node.start();
+    const samples = (await offline.startRendering()).getChannelData(0);
+
+    const view = new DataView(new ArrayBuffer(44 + samples.length * 2));
+    const text = (pos, str) => [...str].forEach((c, i) => view.setUint8(pos + i, c.charCodeAt(0)));
+    text(0, 'RIFF');
+    view.setUint32(4, 36 + samples.length * 2, true);
+    text(8, 'WAVE');
+    text(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);               // PCM
+    view.setUint16(22, 1, true);               // قناة واحدة
+    view.setUint32(24, SAMPLE_RATE, true);
+    view.setUint32(28, SAMPLE_RATE * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    text(36, 'data');
+    view.setUint32(40, samples.length * 2, true);
+    samples.forEach((sample, i) => {
+        const v = Math.max(-1, Math.min(1, sample));
+        view.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7FFF, true);
+    });
+    return new Blob([view], { type: 'audio/wav' });
+}
+
+/* ========= التنبيه الصوتي ========= */
+function unlockSound() {
+    sound.muted = true;
+    sound.play()
+        .then(() => { sound.pause(); sound.currentTime = 0; sound.muted = false; })
+        .catch(() => { sound.muted = false; });
+}
+
+function playNotification() {
+    sound.muted = false;
+    sound.currentTime = 0;
+    sound.play().catch(beep); // إذا لم يوجد الملف تصدر صفارة قصيرة
+}
+
+function beep() {
+    if (!audioContext) return;
+    const osc = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    osc.frequency.value = 880;
+    gain.gain.value = 0.2;
+    osc.connect(gain).connect(audioContext.destination);
+    osc.start();
+    osc.stop(audioContext.currentTime + 0.6);
+}
+
+/* ========= موجة الصوت ========= */
+function startWave() {
+    analyser = audioContext.createAnalyser();
+    analyser.fftSize = 256;
+    analyser.smoothingTimeConstant = 0.75;
+    source = audioContext.createMediaStreamSource(stream);
+    source.connect(analyser);
+
+    const data = new Uint8Array(analyser.frequencyBinCount);
+    const ctx = canvas.getContext('2d');
+    const bars = 48;
+
+    (function draw() {
+        frameId = requestAnimationFrame(draw);
+        const ratio = window.devicePixelRatio || 1;
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        if (canvas.width !== Math.round(w * ratio)) {
+            canvas.width = Math.round(w * ratio);
+            canvas.height = Math.round(h * ratio);
         }
-    </script>
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        analyser.getByteFrequencyData(data);
+        const step = w / bars;
+        for (let i = 0; i < bars; i++) {
+            const barHeight = Math.max(3, (data[i] / 255) * (h - 12));
+            ctx.fillStyle = `hsl(${(i / bars) * 300}, 90%, 60%)`;
+            ctx.fillRect(i * step + 1, (h - barHeight) / 2, step - 2, barHeight);
+        }
+    })();
+}
+
+function clearWave() {
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+/* تحذير قبل إغلاق الصفحة أثناء التسجيل */
+window.addEventListener('beforeunload', event => {
+    if (state === 'recording' || state === 'saving') {
+        event.preventDefault();
+        event.returnValue = '';
+    }
+});
+
+renderList();
+</script>
 </body>
 </html>
