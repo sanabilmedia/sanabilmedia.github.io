@@ -454,8 +454,6 @@
                     { name: "العطار محمد", photo: "boy.jpg", girl: false },
                     { name: "أباعلي صفوان", photo: "boy.jpg", girl: false },
                     { name: "بومهاود مروى", photo: "girl.jpg", girl: true },
-                    { name: "ندى", photo: "girl.jpg", girl: true },
-                    { name: "مجد", photo: "boy.jpg" },
                     { name: "اسمك هنا", photo: "person.jpg" }
                 ];
                 this.quizApp = document.getElementById('quizApp');
@@ -689,6 +687,9 @@
                         </div>
                     </div>
                 `;
+
+                // تحميل ملف CSV تلقائياً عند انتهاء الاختبار
+                this.download();
             }
 
             download() {
@@ -707,6 +708,7 @@
                 const number = this.users.slice(0, 31).findIndex(u => u.name === this.playerName) + 1;
                 link.download = number ? `${number}_${this.playerName}.csv` : `${this.playerName}.csv`;
                 link.click();
+                URL.revokeObjectURL(link.href);
             }
         }
 
